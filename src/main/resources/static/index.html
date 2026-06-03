@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Resume Screener</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f8fa;
+  --white:#ffffff;
+  --border:#e2e5ea;
+  --border-dark:#c8cdd5;
+  --text:#1a1d23;
+  --text-secondary:#5a6270;
+  --text-muted:#9aa0ad;
+  --blue:#2563eb;
+  --blue-light:#eff4ff;
+  --blue-border:#bfcffd;
+  --green:#16a34a;
+  --green-light:#f0fdf4;
+  --green-border:#bbf7d0;
+  --red:#dc2626;
+  --red-light:#fef2f2;
+  --red-border:#fecaca;
+  --amber:#d97706;
+  --amber-light:#fffbeb;
+  --amber-border:#fde68a;
+  --radius:6px;
+}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
+.page{max-width:1100px;margin:0 auto;padding:0 24px}
+
+/* HEADER */
+header{border-bottom:1px solid var(--border);background:var(--white);margin-bottom:32px}
+.header-inner{display:flex;align-items:center;justify-content:space-between;height:56px}
+.brand{font-size:15px;font-weight:500;color:var(--text);letter-spacing:-.01em}
+.brand span{color:var(--blue)}
+.header-sub{font-size:12px;color:var(--text-muted);font-family:'IBM Plex Mono',monospace}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:380px 1fr;gap:24px;padding-bottom:48px}
+
+/* CARD */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+
+/* LABELS */
+.field-label{font-size:12px;font-weight:500;color:var(--text-secondary);margin-bottom:6px;display:block;letter-spacing:.02em}
+
+/* UPLOAD */
+.upload-zone{border:1.5px dashed var(--border-dark);border-radius:var(--radius);padding:28px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.upload-zone:hover{border-color:var(--blue);background:var(--blue-light)}
+.upload-zone.has-file{border-color:var(--green);border-style:solid;background:var(--green-light)}
+.upload-icon{width:36px;height:36px;margin:0 auto 10px;background:var(--bg);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.upload-icon svg{width:16px;height:16px;stroke:var(--text-secondary)}
+.upload-zone.has-file .upload-icon{background:var(--green-light);border-color:var(--green-border)}
+.upload-zone.has-file .upload-icon svg{stroke:var(--green)}
+.upload-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.upload-sub{font-size:12px;color:var(--text-muted)}
+.upload-filename{font-size:12px;color:var(--green);font-family:'IBM Plex Mono',monospace;margin-top:6px;font-weight:500}
+#fileInput{display:none}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* TEXTAREA */
+textarea{width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:var(--text);background:var(--white);resize:vertical;min-height:180px;outline:none;transition:border-color .15s;line-height:1.6}
+textarea:focus{border-color:var(--blue)}
+textarea::placeholder{color:var(--text-muted)}
+.char-count{font-size:11px;color:var(--text-muted);text-align:right;margin-top:4px;font-family:'IBM Plex Mono',monospace}
+
+/* ERROR */
+.error{background:var(--red-light);border:1px solid var(--red-border);border-radius:var(--radius);padding:9px 12px;font-size:13px;color:var(--red);display:none;margin-top:12px}
+.error.show{display:block}
+
+/* BUTTON */
+button.primary{width:100%;padding:10px;background:var(--blue);border:none;color:#fff;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:500;border-radius:var(--radius);cursor:pointer;margin-top:14px;transition:background .15s,opacity .15s;display:flex;align-items:center;justify-content:center;gap:7px}
+button.primary:hover:not(:disabled){background:#1d4ed8}
+button.primary:disabled{opacity:.55;cursor:not-allowed}
+.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none;flex-shrink:0}
+button.primary.loading .spinner{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* RESULTS — EMPTY */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:400px;text-align:center;gap:10px}
+.empty-icon{width:48px;height:48px;background:var(--white);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.empty-icon svg{width:20px;height:20px;stroke:var(--text-muted)}
+.empty-title{font-size:14px;font-weight:500;color:var(--text-secondary)}
+.empty-sub{font-size:13px;color:var(--text-muted);max-width:260px;line-height:1.6}
+
+/* RESULTS — CONTENT */
+.results{display:none;flex-direction:column;gap:16px}
+.results.show{display:flex}
+
+/* SCORE ROW */
+.score-row{display:flex;align-items:center;gap:20px;padding:20px}
+.score-circle{width:72px;height:72px;flex-shrink:0;position:relative}
+.score-svg{width:72px;height:72px;transform:rotate(-90deg)}
+.s-track{fill:none;stroke:var(--border);stroke-width:5}
+.s-fill{fill:none;stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+.score-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num{font-size:18px;font-weight:500;line-height:1;font-family:'IBM Plex Mono',monospace}
+.score-den{font-size:10px;color:var(--text-muted)}
+.score-info{flex:1}
+.verdict{display:inline-block;font-size:11px;font-weight:500;padding:3px 9px;border-radius:99px;margin-bottom:7px;letter-spacing:.02em}
+.verdict.strong{background:var(--green-light);color:var(--green);border:1px solid var(--green-border)}
+.verdict.good{background:var(--blue-light);color:var(--blue);border:1px solid var(--blue-border)}
+.verdict.average{background:var(--amber-light);color:var(--amber);border:1px solid var(--amber-border)}
+.verdict.weak{background:var(--red-light);color:var(--red);border:1px solid var(--red-border)}
+.suggestion{font-size:13px;color:var(--text-secondary);line-height:1.6}
+
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.list-header{display:flex;align-items:center;gap:7px;margin-bottom:12px}
+.list-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.list-dot.green{background:var(--green)}
+.list-dot.red{background:var(--red)}
+.list-heading{font-size:12px;font-weight:500;letter-spacing:.03em;color:var(--text-secondary)}
+.list-items{display:flex;flex-direction:column;gap:8px}
+.list-item{font-size:13px;color:var(--text-secondary);line-height:1.55;padding-left:14px;position:relative}
+.list-item::before{content:'';position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%}
+.list-item.green::before{background:var(--green)}
+.list-item.red::before{background:var(--red)}
+.iq-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:0.5px solid var(--border);border-radius:var(--radius);margin-bottom:8px}
+.iq-num{font-size:11px;font-weight:500;color:var(--blue);background:var(--blue-light);border:1px solid var(--blue-border);border-radius:3px;padding:1px 7px;flex-shrink:0;margin-top:1px;font-family:'IBM Plex Mono',monospace}
+.iq-text{font-size:13px;color:var(--text-secondary);line-height:1.6}
+
+/* RESPONSIVE */
+@media(max-width:800px){
+  .layout{grid-template-columns:1fr}
+  .two-col{grid-template-columns:1fr}
+  .score-row{flex-direction:column;text-align:center;align-items:center}
+}
+@media(max-width:480px){.page{padding:0 16px}.header-sub{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="page">
+    <div class="header-inner">
+      <div class="brand">Resume<span>Screener</span></div>
+      <div class="header-sub">Powered by Groq · Llama 3.3</div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+  <div class="layout">
+
+    <!-- LEFT: INPUTS -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <div class="card">
+        <label class="field-label">Resume</label>
+        <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+          <input type="file" id="fileInput" accept=".pdf"/>
+          <div class="upload-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+              <polyline points="14,2 14,8 20,8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <polyline points="9,15 12,12 15,15"/>
+            </svg>
+          </div>
+          <div class="upload-title" id="uploadTitle">Upload PDF resume</div>
+          <div class="upload-sub" id="uploadSub">Click to browse or drag & drop</div>
+          <div class="upload-filename" id="uploadFilename"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="field-label">Job description</label>
+        <textarea id="jdInput" placeholder="Paste the job description here..." oninput="updateCount()"></textarea>
+        <div class="char-count" id="charCount">0 chars</div>
+
+        <div class="error" id="errorMsg"></div>
+
+        <button class="primary" id="analyzeBtn" onclick="analyze()">
+          <div class="spinner"></div>
+          <span id="btnText">Analyze match</span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: RESULTS -->
+    <div>
+
+      <div class="empty" id="emptyState">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </div>
+        <div class="empty-title">No results yet</div>
+        <div class="empty-sub">Upload a resume and paste a job description, then click Analyze match.</div>
+      </div>
+
+      <div class="results" id="results">
+
+        <div class="card score-row">
+          <div class="score-circle">
+            <svg class="score-svg" viewBox="0 0 72 72">
+              <circle class="s-track" cx="36" cy="36" r="30"/>
+              <circle class="s-fill" id="sFill" cx="36" cy="36" r="30" stroke-dasharray="188" stroke-dashoffset="188"/>
+            </svg>
+            <div class="score-label">
+              <div class="score-num" id="scoreNum">0</div>
+              <div class="score-den">/100</div>
+            </div>
+          </div>
+          <div class="score-info">
+            <div class="verdict" id="verdictEl">—</div>
+            <div class="suggestion" id="suggestionEl">—</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="list-header">
+              <div class="list-dot green"></div>
+              <div class="list-heading">Strengths</div>
+            </div>
+            <div class="list-items" id="strengthsList"></div>
+          </div>
+          <div class="card">
+            <div class="list-header">
+              <div class="list-dot red"></div>
+              <div class="list-heading">Gaps</div>
+            </div>
+            <div class="list-items" id="gapsList"></div>
+          </div>
+        </div>
+
+        <div class="card" id="iqCard">
+          <div class="list-header" style="margin-bottom:14px">
+            <div class="list-dot" style="background:var(--blue)"></div>
+            <div class="list-heading">Interview questions</div>
+          </div>
+          <div id="iqList"></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let file = null;
+
+const dz = document.getElementById('dropZone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.style.borderColor='var(--blue)'; });
+dz.addEventListener('dragleave', () => dz.style.borderColor='');
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.style.borderColor='';
+  const f = e.dataTransfer.files[0];
+  if(f && f.type === 'application/pdf') setFile(f);
+  else showErr('Please upload a PDF file.');
+});
+document.getElementById('fileInput').addEventListener('change', e => { if(e.target.files[0]) setFile(e.target.files[0]); });
+
+function setFile(f){
+  file = f;
+  dz.classList.add('has-file');
+  document.getElementById('uploadTitle').textContent = 'Resume uploaded';
+  document.getElementById('uploadSub').textContent = 'Click to replace';
+  document.getElementById('uploadFilename').textContent = f.name;
+  hideErr();
+}
+
+function updateCount(){
+  const n = document.getElementById('jdInput').value.length;
+  document.getElementById('charCount').textContent = n.toLocaleString() + ' chars';
+}
+
+function showErr(m){ const e=document.getElementById('errorMsg'); e.textContent=m; e.classList.add('show'); }
+function hideErr(){ document.getElementById('errorMsg').classList.remove('show'); }
+
+async function analyze(){
+  hideErr();
+  const jd = document.getElementById('jdInput').value.trim();
+  if(!file){ showErr('Please upload a resume PDF.'); return; }
+  if(!jd){ showErr('Please paste a job description.'); return; }
+
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.classList.add('loading');
+  document.getElementById('btnText').textContent = 'Analyzing…';
+
+  const fd = new FormData();
+  fd.append('resume', file);
+  fd.append('jobDescription', jd);
+
+  try {
+    const res = await fetch('/api/screen', { method:'POST', body:fd });
+    const data = await res.json();
+    if(!res.ok){ showErr(data.error || 'Something went wrong.'); return; }
+    render(data);
+  } catch(e){
+    showErr('Cannot connect to server. Make sure Spring Boot is running on port 8080.');
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    document.getElementById('btnText').textContent = 'Analyze match';
+  }
+}
+
+function render(data){
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('results').classList.add('show');
+
+  const score = data.matchScore || 0;
+  const fill = document.getElementById('sFill');
+  const c = 188;
+  const color = score >= 80 ? 'var(--green)' : score >= 60 ? 'var(--blue)' : score >= 40 ? 'var(--amber)' : 'var(--red)';
+  fill.style.stroke = color;
+
+  let cur = 0;
+  const iv = setInterval(() => {
+    cur = Math.min(cur + Math.ceil(score / 30), score);
+    document.getElementById('scoreNum').textContent = cur;
+    fill.style.strokeDashoffset = c - (c * cur / 100);
+    if(cur >= score) clearInterval(iv);
+  }, 30);
+
+  const vEl = document.getElementById('verdictEl');
+  const v = (data.verdict || '').toLowerCase();
+  vEl.className = 'verdict';
+  if(v.includes('strong')) vEl.classList.add('strong');
+  else if(v.includes('good')) vEl.classList.add('good');
+  else if(v.includes('average')) vEl.classList.add('average');
+  else vEl.classList.add('weak');
+  vEl.textContent = data.verdict || '—';
+
+  document.getElementById('suggestionEl').textContent = data.suggestions || data.suggestion || '—';
+
+  const sl = document.getElementById('strengthsList');
+  sl.innerHTML = '';
+  (data.strengths || []).forEach(s => {
+    const d = document.createElement('div');
+    d.className = 'list-item green';
+    d.textContent = s;
+    sl.appendChild(d);
+  });
+
+  const gl = document.getElementById('gapsList');
+  gl.innerHTML = '';
+  const gaps = data.gaps || [];
+  if(!gaps.length){
+    const d = document.createElement('div');
+    d.className = 'list-item green';
+    d.textContent = 'No significant gaps identified.';
+    gl.appendChild(d);
+  } else {
+    gaps.forEach(g => {
+      const d = document.createElement('div');
+      d.className = 'list-item red';
+      d.textContent = g;
+      gl.appendChild(d);
+    });
+  }
+
+  const ql = document.getElementById('iqList');
+  ql.innerHTML = '';
+  (data.interviewQuestions || []).forEach((q, i) => {
+    const d = document.createElement('div');
+    d.className = 'iq-item';
+    d.innerHTML = '<span class="iq-num">Q' + (i+1) + '</span><span class="iq-text">' + q + '</span>';
+    ql.appendChild(d);
+  });
+
+  if(window.innerWidth < 800) document.getElementById('results').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>
